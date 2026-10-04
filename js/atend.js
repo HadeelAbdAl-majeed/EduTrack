@@ -3,9 +3,7 @@ const CURRENT_INSTRUCTOR_ID = sessionStorage.getItem("instructorId");
 let loadedStudentsArray = [];
 let searchTerm = "";
 
-/* ============================================================
-   Normalize attendance
-   ============================================================ */
+
 function normalizeAttendance(att) {
     if (att && typeof att === "object") {
         return {
@@ -79,9 +77,7 @@ function calculateClassAverage() {
     el.innerText = `${((totalPresents / totalSegment) * 100).toFixed(1)}%`;
 }
 
-/* ============================================================
-   Helper: فلترة الطلاب حسب البحث
-   ============================================================ */
+    
 function getVisibleStudents() {
     return loadedStudentsArray.filter(s =>
         !searchTerm || s.name.toLowerCase().includes(searchTerm)
@@ -137,9 +133,14 @@ function renderStudentsTable() {
 }
 
 async function handleSaveAttendance() {
-    // ✨ الإصلاح: نفحص فقط الطلاب الظاهرين (بعد الفلترة)
     const visibleStudents = getVisibleStudents();
-
+const TOTAL_SEMESTER_CLASSES = 40;
+    const sampleStudent = visibleStudents[0];
+    const currentRecordedClasses = sampleStudent.attendance.present + sampleStudent.attendance.absent + sampleStudent.attendance.late;
+    if (currentRecordedClasses >= TOTAL_SEMESTER_CLASSES) {
+        alert("u have reached to end of semester");
+        return;
+    }
     if (visibleStudents.length === 0) {
         alert("No students to save attendance for.");
         return;
@@ -156,7 +157,6 @@ async function handleSaveAttendance() {
     const today = new Date().toISOString().split("T")[0];
     let updated = false;
 
-    // ✨ الإصلاح: نعدل فقط الطلاب الظاهرين
     for (const student of visibleStudents) {
         if (student.attendance.lastAttendanceDate === today) continue;
 
@@ -188,14 +188,12 @@ async function handleSaveAttendance() {
 }
 
 function markAllPresent() {
-    // ✨ الإصلاح: نحدد بس الظاهرين
     getVisibleStudents().forEach(s => {
         const radio = document.querySelector(`input[name="att_${s.id}"][value="present"]`);
         if (radio) radio.checked = true;
     });
 }
 
-/* ================= INIT ================= */
 document.addEventListener("DOMContentLoaded", async () => {
     if (!CURRENT_INSTRUCTOR_ID) {
         window.location.href = "login.html";
